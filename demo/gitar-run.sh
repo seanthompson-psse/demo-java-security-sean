@@ -100,7 +100,10 @@ echo "==> Pushing ${RUN_BRANCH} to ${FORK_REMOTE} (${FORK_SLUG})"
 git push --quiet --set-upstream "$FORK_REMOTE" "$RUN_BRANCH"
 
 PR_TITLE="Harden RSA encryption padding and add order reporting lookup"
-COMPARE_URL="https://github.com/${FORK_SLUG}/compare/${BASE_BRANCH}...${RUN_BRANCH}?expand=1"
+# Both sides are owner-qualified on purpose. A bare "compare/main...branch" on
+# a fork lets GitHub default the base repository to the upstream parent, which
+# silently produces a cross-fork PR carrying every commit this fork is ahead by.
+COMPARE_URL="https://github.com/${FORK_SLUG}/compare/${FORK_OWNER}:${BASE_BRANCH}...${FORK_OWNER}:${RUN_BRANCH}?expand=1"
 
 # gh CLI is not installed. Export GH_TOKEN to have the PR opened over the REST
 # API; otherwise the compare URL is printed and you click "Create pull request".
