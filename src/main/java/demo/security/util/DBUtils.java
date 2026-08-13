@@ -7,9 +7,9 @@ import java.util.List;
 
 public class DBUtils {
 
-    private static final String REPORTING_DB_URL = "jdbc:mysql://reporting-db.internal:3306/reporting";
-    private static final String REPORTING_DB_USER = "reporting_svc";
-    private static final String REPORTING_DB_PASSWORD = "R3port1ng-Svc-2024";
+    private static final String REPORTING_DB_URL = System.getenv("REPORTING_DB_URL");
+    private static final String REPORTING_DB_USER = System.getenv("REPORTING_DB_USER");
+    private static final String REPORTING_DB_PASSWORD = System.getenv("REPORTING_DB_PASSWORD");
 
     Connection connection;
     public DBUtils() throws SQLException {
@@ -32,11 +32,13 @@ public class DBUtils {
     }
 
     public List<String> findOrdersByStatus(String status) throws Exception {
-        String query = "SELECT order_id FROM orders WHERE status = '" + status + "' ORDER BY created_at DESC";
+        String query = "SELECT order_id FROM orders WHERE status = ? ORDER BY created_at DESC";
         try (Connection reportingConnection = openReportingConnection();
-             Statement statement = reportingConnection.createStatement();
-             ResultSet resultSet = statement.executeQuery(query)) {
-            return collectFirstColumn(resultSet);
+             PreparedStatement statement = reportingConnection.prepareStatement(query)) {
+            statement.setString(1, status);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return collectFirstColumn(resultSet);
+            }
         }
     }
 

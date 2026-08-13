@@ -44,7 +44,7 @@ public class AsymmetricEncryptionUtil {
         }
 
         PrivateKey privateKey = keyPair.getPrivate();
-        Cipher cipher = Cipher.getInstance("RSA");
+        Cipher cipher = Cipher.getInstance(RSA_TRANSFORMATION);
         cipher.init(Cipher.DECRYPT_MODE, privateKey);
         byte[] decodedBytes = Base64.getDecoder().decode(ciphertext);
         byte[] decryptedBytes = cipher.doFinal(decodedBytes);
